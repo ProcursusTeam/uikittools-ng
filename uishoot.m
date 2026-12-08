@@ -5,6 +5,7 @@
 #include <getopt.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include "strtonum.h"
 
 #if NLS
 #	include <libintl.h>

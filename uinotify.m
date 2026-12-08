@@ -1,6 +1,7 @@
 #import <UserNotifications/UserNotifications.h>
 #include <err.h>
 #include <getopt.h>
+#include "strtonum.h"
 
 #if NLS
 #	include <libintl.h>

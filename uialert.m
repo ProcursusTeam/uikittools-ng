@@ -4,6 +4,7 @@
 #include <getopt.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "strtonum.h"
 
 #if NLS
 #	include <libintl.h>

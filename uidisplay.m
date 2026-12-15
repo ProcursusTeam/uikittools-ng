@@ -4,6 +4,7 @@
 #import <err.h>
 #import <getopt.h>
 #import <objc/runtime.h>
+#include "strtonum.h"
 
 #if NLS
 #	include <libintl.h>

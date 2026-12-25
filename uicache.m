@@ -58,6 +58,11 @@
 					   options:(NSDictionary *)options
 						  type:(unsigned long long)arg3
 					  progress:(id)arg4;
+- (id)registerContainerizedApplicationWithInfoDictionaries:(NSArray<NSDictionary *> *)infoDictionaries
+											 operationUUID:(NSUUID *)operationUUID
+											requestContext:(id)requestContext
+											  saveObserver:(id)saveObserver
+										 registrationError:(NSError **)error;
 - (BOOL)registerApplication:(NSURL *)url;
 - (BOOL)registerPlugin:(NSURL *)url;
 - (BOOL)unregisterApplication:(NSURL *)url;
@@ -298,6 +303,18 @@ BOOL constructContainerizationForEntitlements(NSDictionary *entitlements, NSStri
 	return YES;
 }
 
+BOOL registerDictionary(LSApplicationWorkspace *workspace, NSDictionary *dictToRegister) {
+	if ([workspace registerApplicationDictionary:dictToRegister]) return YES;
+
+	if (![workspace respondsToSelector:@selector(registerContainerizedApplicationWithInfoDictionaries:operationUUID:requestContext:saveObserver:registrationError:)]) return NO;
+
+	NSArray *infoDictionaries = [@[dictToRegister] arrayByAddingObjectsFromArray:[dictToRegister[@"_LSBundlePlugins"] allValues]];
+	NSError *error = nil;
+	[workspace registerContainerizedApplicationWithInfoDictionaries:infoDictionaries operationUUID:[NSUUID UUID] requestContext:nil saveObserver:nil registrationError:&error];
+	if (error) fprintf(stderr, "%s\n", error.localizedDescription.UTF8String);
+	return !error;
+}
+
 bool registerPath(NSString *path, BOOL unregister, BOOL forceSystem) {
 	if (!path) return false;
 
@@ -454,7 +471,7 @@ bool registerPath(NSString *path, BOOL unregister, BOOL forceSystem) {
 			printf("Registering dictionary: %s\n", dictToRegister.description.UTF8String);
 		}
 
-		if (![workspace registerApplicationDictionary:dictToRegister]) {
+		if (!registerDictionary(workspace, dictToRegister)) {
 			fprintf(stderr, _("Error: Unable to register %s\n"), path.fileSystemRepresentation);
 			return false;
 		}
